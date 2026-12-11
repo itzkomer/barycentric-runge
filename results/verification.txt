@@ -1,0 +1,187 @@
+==============================================================================
+VERIFICATION
+==============================================================================
+
+(a) Barycentric weights: log-form vs closed forms (normalised, max|w|=1)
+    equispaced: w_j ∝ (-1)^j C(n,j);  Chebyshev roots: w_j ∝ (-1)^j sin((2j+1)π/(2N))
+    N=    5: max|w_equi - closed| = 2.22e-16   max|w_cheb - closed| = 2.22e-16   naive product finite & nonzero (equi): True
+    N=   10: max|w_equi - closed| = 8.88e-16   max|w_cheb - closed| = 9.99e-16   naive product finite & nonzero (equi): True
+    N=   20: max|w_equi - closed| = 3.89e-15   max|w_cheb - closed| = 2.66e-15   naive product finite & nonzero (equi): True
+    N=   40: max|w_equi - closed| = 7.11e-15   max|w_cheb - closed| = 1.35e-14   naive product finite & nonzero (equi): True
+    N=  100: max|w_equi - closed| = 5.04e-14   max|w_cheb - closed| = 2.02e-14   naive product finite & nonzero (equi): True
+    N=  400: max|w_equi - closed| = 2.14e-13   max|w_cheb - closed| = 1.19e-13   naive product finite & nonzero (equi): True
+    N= 1000: max|w_equi - closed| = 4.75e-13   max|w_cheb - closed| = 2.72e-13   naive product finite & nonzero (equi): False
+    naive direct product (equispaced) first overflows/underflows at N = 719
+
+(b) Reproduction of data at the nodes  max_j |p(x_j) - f_j|
+    'exact': x = x_j (special case of the code);  '1 ulp': x = nextafter(x_j, +inf),
+    where formula (1.6) itself is evaluated (no special case)
+    equispaced N= 5: Runge data: exact 0.0e+00, 1 ulp 1.0e-15 | noisy data (σ=1e-2): exact 0.0e+00, 1 ulp 1.0e-15
+    equispaced N=10: Runge data: exact 0.0e+00, 1 ulp 2.2e-15 | noisy data (σ=1e-2): exact 0.0e+00, 1 ulp 2.1e-15
+    equispaced N=20: Runge data: exact 0.0e+00, 1 ulp 1.8e-13 | noisy data (σ=1e-2): exact 0.0e+00, 1 ulp 3.7e-13
+    equispaced N=40: Runge data: exact 0.0e+00, 1 ulp 7.4e-10 | noisy data (σ=1e-2): exact 0.0e+00, 1 ulp 7.8e-08
+    chebyshev  N= 5: Runge data: exact 0.0e+00, 1 ulp 3.1e-16 | noisy data (σ=1e-2): exact 0.0e+00, 1 ulp 3.0e-16
+    chebyshev  N=10: Runge data: exact 0.0e+00, 1 ulp 1.1e-16 | noisy data (σ=1e-2): exact 0.0e+00, 1 ulp 1.1e-16
+    chebyshev  N=20: Runge data: exact 0.0e+00, 1 ulp 1.1e-16 | noisy data (σ=1e-2): exact 0.0e+00, 1 ulp 2.7e-16
+    chebyshev  N=40: Runge data: exact 0.0e+00, 1 ulp 1.7e-16 | noisy data (σ=1e-2): exact 0.0e+00, 1 ulp 1.2e-15
+    x = 5e-324 (subnormal distance from node 0, N=5 equispaced): unguarded (1.6) = nan, guarded implementation = np.float64(1.0) (f(0) = 1)
+
+(c) Constant function f ≡ 3.7 and polynomial q(x)=x^3-2x+0.5 (deg 3 ≤ n)
+    equispaced N= 5: max|p-3.7| = 1.8e-15,   max|p-q| = 6.7e-16
+    equispaced N=10: max|p-3.7| = 1.0e-14,   max|p-q| = 3.8e-15
+    equispaced N=20: max|p-3.7| = 3.3e-12,   max|p-q| = 4.1e-12
+    equispaced N=40: max|p-3.7| = 6.8e-07,   max|p-q| = 3.9e-07
+    chebyshev  N= 5: max|p-3.7| = 1.3e-15,   max|p-q| = 6.7e-16
+    chebyshev  N=10: max|p-3.7| = 1.8e-15,   max|p-q| = 8.9e-16
+    chebyshev  N=20: max|p-3.7| = 2.7e-15,   max|p-q| = 1.1e-15
+    chebyshev  N=40: max|p-3.7| = 2.2e-15,   max|p-q| = 1.1e-15
+
+(d) Agreement with scipy.interpolate.BarycentricInterpolator (Runge data, 2001 random x)
+    reported: max|p_ours - p_scipy| / max|p_scipy|
+    equispaced N= 5: relative difference = 2.22e-16   (max|p| = 1.000e+00)
+    equispaced N=10: relative difference = 3.51e-15   (max|p| = 8.615e-01)
+    equispaced N=20: relative difference = 4.14e-12   (max|p| = 8.620e+00)
+    equispaced N=40: relative difference = 5.08e-07   (max|p| = 1.447e+04)
+    chebyshev  N= 5: relative difference = 4.44e-16   (max|p| = 1.000e+00)
+    chebyshev  N=10: relative difference = 6.08e-16   (max|p| = 7.308e-01)
+    chebyshev  N=20: relative difference = 8.08e-16   (max|p| = 9.624e-01)
+    chebyshev  N=40: relative difference = 1.22e-15   (max|p| = 9.992e-01)
+
+(e) Lebesgue constant under evaluation-grid refinement (grid max; last col: grid+Brent refine)
+    nodes        N          M=201         M=2001        M=20001       M=200001        refined   rel.change last grid
+    equispaced   5      2.2077444      2.2078243      2.2078244      2.2078244      2.2078244               1.93e-10
+    equispaced  10       17.84761      17.848398      17.848612      17.848613      17.848613               8.90e-10
+    equispaced  20      5843.6951      5889.3808      5889.5843      5889.5845      5889.5845               6.20e-09
+    equispaced  40  2.4079686e+09  2.4218841e+09  2.4219968e+09  2.4219968e+09  2.4219976e+09               3.29e-07
+    chebyshev    5      1.9888544      1.9888544      1.9888544      1.9888544      1.9888544               0.00e+00
+    chebyshev   10      2.4288295      2.4288295      2.4288295      2.4288295      2.4288295               0.00e+00
+    chebyshev   20      2.8697743      2.8697743      2.8697743      2.8697743      2.8697743               0.00e+00
+    chebyshev   40      3.3109637      3.3109637      3.3109637      3.3109637      3.3109637               0.00e+00
+
+(f) Cross-check with Lecture 1, Table 1.1 (n = degree, N = n+1 nodes; Chebyshev cos((2k+1)π/(2n+2)))
+      n |     Λ equi (lecture) |  Λ cheb (lect.) |  err equi  (lect.) |  err cheb  (lect.)
+      5 |       3.11      3.11 |     2.1     2.1 |     0.433     0.43 |     0.556     0.56
+     10 |       29.9      29.9 |    2.49    2.49 |      1.92      1.9 |     0.109     0.11
+     20 |    1.1e+04   1.1e+04 |     2.9     2.9 |      59.8       60 |    0.0153    0.015
+     40 |   4.69e+09   4.7e+09 |    3.33    3.33 |  1.05e+05  1.1e+05 |  0.000289  0.00029
+
+(g) Reproducibility of the noise experiments (fixed seed)
+    second run with seed 20261209: all noise samples and errors bitwise identical: True
+    run with seed 20261210: |Δ mean max error| (chebyshev, N=20, σ=1e-3) = 1.405e-06 (different, as expected)
+
+(h) Limits of floating point: equispaced nodes beyond the studied range
+    rel.diff = max|p_ours - p_scipy| / max|p_scipy| on 10001 points; u = 2^-53
+    N=40: u*Lambda (lecture asymptotic) = 3.1e-07,  rel.diff ours vs SciPy = 5.4e-07
+    N=45: u*Lambda (lecture asymptotic) = 8.6e-06,  rel.diff ours vs SciPy = 1.1e-04
+    N=50: u*Lambda (lecture asymptotic) = 2.4e-04,  rel.diff ours vs SciPy = 1.0e-03
+    N=55: u*Lambda (lecture asymptotic) = 6.8e-03,  rel.diff ours vs SciPy = 5.7e-02
+    N=58: u*Lambda (lecture asymptotic) = 5.1e-02,  rel.diff ours vs SciPy = 1.5e+03
+    N=60: u*Lambda (lecture asymptotic) = 2.0e-01,  rel.diff ours vs SciPy = 4.1e-01
+
+==============================================================================
+**Experiment 1: interpolation errors on a uniform grid of 10001 points**
+
+| N | degree | nodes | max_error | RMSE | argmax_x | max_err_|x|<=0.5 | max_err_|x|>0.5 |
+|---|---|---|---|---|---|---|---|
+| 5 | 4 | equispaced | 0.4384 | 0.2792 | -0.7948 | 0.3554 | 0.4384 |
+| 5 | 4 | chebyshev | 0.402 | 0.2258 | -0.2698 | 0.402 | 0.2017 |
+| 10 | 9 | equispaced | 0.3003 | 0.1096 | 0.9274 | 0.1385 | 0.3003 |
+| 10 | 9 | chebyshev | 0.2692 | 0.07873 | 0 | 0.2692 | 0.02883 |
+| 20 | 19 | equispaced | 8.579 | 1.778 | 0.9728 | 7.465e-03 | 8.579 |
+| 20 | 19 | chebyshev | 0.03759 | 0.01053 | 0 | 0.03759 | 3.931e-03 |
+| 40 | 39 | equispaced | 1.447e+04 | 1964 | 0.9888 | 2.829e-04 | 1.447e+04 |
+| 40 | 39 | chebyshev | 7.070e-04 | 1.978e-04 | 0 | 7.070e-04 | 9.058e-05 |
+
+**Experiment 2: Lebesgue constants. 'lecture formula' = 2^(n+1)/(e n log n) (equispaced, asymptotic) or (2/pi)log(n+1)+1 (Chebyshev, upper bound)**
+
+| N | degree n | nodes | Lambda_n | |argmax x| | lecture formula | ||f-I_n f||_inf | lower bound on E_n(f) = err/(1+Lambda) |
+|---|---|---|---|---|---|---|---|
+| 5 | 4 | equispaced | 2.208 | 0.7919 | 2.123 | 0.4384 | 0.1367 |
+| 5 | 4 | chebyshev | 1.989 | 1 | 2.025 | 0.402 | 0.1345 |
+| 10 | 9 | equispaced | 17.85 | 0.9293 | 19.05 | 0.3003 | 0.01593 |
+| 10 | 9 | chebyshev | 2.429 | 1 | 2.466 | 0.2692 | 0.0785 |
+| 20 | 19 | equispaced | 5890 | 0.9732 | 6895 | 8.579 | 1.456e-03 |
+| 20 | 19 | chebyshev | 2.87 | 1 | 2.907 | 0.03759 | 9.714e-03 |
+| 40 | 39 | equispaced | 2.422e+09 | 0.9889 | 2.831e+09 | 1.447e+04 | 5.973e-06 |
+| 40 | 39 | chebyshev | 3.311 | 1 | 3.348 | 7.070e-04 | 1.640e-04 |
+
+**Experiment 2b: Lebesgue's inequality with two-sided bracketing of E_n(f)**
+
+| N | nodes | ||f-I_n f|| | Lambda_n | E_n lower = err/(1+Lambda) | E_n upper = Chebyshev error | (1+Lambda)*E_n upper | inequality holds | err / E_n upper |
+|---|---|---|---|---|---|---|---|---|
+| 5 | equispaced | 0.4384 | 2.208 | 0.1367 | 0.402 | 1.29 | True | 1.09 |
+| 5 | chebyshev | 0.402 | 1.989 | 0.1345 | 0.402 | 1.202 | True | 1 |
+| 10 | equispaced | 0.3003 | 17.85 | 0.01593 | 0.2692 | 5.074 | True | 1.116 |
+| 10 | chebyshev | 0.2692 | 2.429 | 0.0785 | 0.2692 | 0.923 | True | 1 |
+| 20 | equispaced | 8.579 | 5890 | 1.456e-03 | 0.03759 | 221.4 | True | 228.2 |
+| 20 | chebyshev | 0.03759 | 2.87 | 9.714e-03 | 0.03759 | 0.1455 | True | 1 |
+| 40 | equispaced | 1.447e+04 | 2.422e+09 | 5.973e-06 | 7.070e-04 | 1.712e+06 | True | 2.046e+07 |
+| 40 | chebyshev | 7.070e-04 | 3.311 | 1.640e-04 | 7.070e-04 | 3.048e-03 | True | 1 |
+
+**Experiment 3: errors of the noisy interpolant vs the noise-free f (1000 realizations, seed 20261209, 4001-point grid)**
+
+| nodes | N | sigma | mean max err | std max err | 95% max err | mean RMSE | std RMSE |
+|---|---|---|---|---|---|---|---|
+| equispaced | 5 | 0 | 0.4384 | 5.554e-17 | 0.4384 | 0.2792 | 1.111e-16 |
+| equispaced | 5 | 1.000e-04 | 0.4384 | 1.109e-04 | 0.4386 | 0.2792 | 5.643e-05 |
+| equispaced | 5 | 1.000e-03 | 0.4388 | 1.102e-03 | 0.4406 | 0.2791 | 5.485e-04 |
+| equispaced | 5 | 0.01 | 0.4432 | 0.0108 | 0.461 | 0.2792 | 5.501e-03 |
+| equispaced | 10 | 0 | 0.3003 | 5.554e-17 | 0.3003 | 0.1096 | 2.777e-17 |
+| equispaced | 10 | 1.000e-04 | 0.3008 | 4.688e-04 | 0.3017 | 0.1096 | 6.943e-05 |
+| equispaced | 10 | 1.000e-03 | 0.306 | 4.948e-03 | 0.3152 | 0.1096 | 6.849e-04 |
+| equispaced | 10 | 0.01 | 0.3549 | 0.04639 | 0.4375 | 0.1123 | 7.419e-03 |
+| equispaced | 20 | 0 | 8.579 | 0 | 8.579 | 1.778 | 6.665e-16 |
+| equispaced | 20 | 1.000e-04 | 8.739 | 0.1294 | 8.99 | 1.779 | 7.549e-03 |
+| equispaced | 20 | 1.000e-03 | 10.16 | 1.304 | 12.52 | 1.823 | 0.09985 |
+| equispaced | 20 | 0.01 | 24.38 | 12.79 | 48.76 | 3.973 | 2.239 |
+| equispaced | 40 | 0 | 1.446e+04 | 3.640e-12 | 1.446e+04 | 1963 | 4.550e-13 |
+| equispaced | 40 | 1.000e-04 | 7.103e+04 | 4.321e+04 | 1.578e+05 | 8176 | 5439 |
+| equispaced | 40 | 1.000e-03 | 6.235e+05 | 4.297e+05 | 1.415e+06 | 7.689e+04 | 5.651e+04 |
+| equispaced | 40 | 0.01 | 6.290e+06 | 4.337e+06 | 1.465e+07 | 7.732e+05 | 5.700e+05 |
+| chebyshev | 5 | 0 | 0.402 | 1.111e-16 | 0.402 | 0.2258 | 0 |
+| chebyshev | 5 | 1.000e-04 | 0.4021 | 8.274e-05 | 0.4022 | 0.2258 | 4.474e-05 |
+| chebyshev | 5 | 1.000e-03 | 0.4024 | 8.431e-04 | 0.4038 | 0.2258 | 4.525e-04 |
+| chebyshev | 5 | 0.01 | 0.4063 | 8.028e-03 | 0.419 | 0.2261 | 4.286e-03 |
+| chebyshev | 10 | 0 | 0.2692 | 1.111e-16 | 0.2692 | 0.07872 | 0 |
+| chebyshev | 10 | 1.000e-04 | 0.2692 | 9.583e-05 | 0.2693 | 0.07872 | 2.451e-05 |
+| chebyshev | 10 | 1.000e-03 | 0.2692 | 9.031e-04 | 0.2706 | 0.07873 | 2.290e-04 |
+| chebyshev | 10 | 0.01 | 0.2688 | 9.266e-03 | 0.2842 | 0.07921 | 2.373e-03 |
+| chebyshev | 20 | 0 | 0.03759 | 0 | 0.03759 | 0.01053 | 3.471e-18 |
+| chebyshev | 20 | 1.000e-04 | 0.03759 | 9.664e-05 | 0.03775 | 0.01053 | 1.642e-05 |
+| chebyshev | 20 | 1.000e-03 | 0.03758 | 9.601e-04 | 0.03918 | 0.01057 | 1.639e-04 |
+| chebyshev | 20 | 0.01 | 0.04047 | 7.513e-03 | 0.05395 | 0.01434 | 1.652e-03 |
+| chebyshev | 40 | 0 | 7.070e-04 | 0 | 7.070e-04 | 1.978e-04 | 5.424e-20 |
+| chebyshev | 40 | 1.000e-04 | 7.499e-04 | 7.724e-05 | 8.832e-04 | 2.213e-04 | 1.144e-05 |
+| chebyshev | 40 | 1.000e-03 | 2.794e-03 | 5.162e-04 | 3.725e-03 | 1.008e-03 | 1.276e-04 |
+| chebyshev | 40 | 0.01 | 0.02723 | 4.725e-03 | 0.03551 | 9.884e-03 | 1.193e-03 |
+
+**Experiment 3b: noise-induced error I_n eps = p~ - p, normalised by sigma**
+
+| nodes | N | sigma | Lambda_n | mean ||I_n eps||_inf / sigma | max ||I_n eps||_inf / sigma | max ||I_n eps||_inf/||eps||_inf (<= Lambda_n) | RMS(I_n eps)/sigma (MC) | RMS(I_n eps)/sigma (predicted) |
+|---|---|---|---|---|---|---|---|---|
+| equispaced | 5 | 1.000e-04 | 2.208 | 1.773 | 4.071 | 1.909 | 1.032 | 1.032 |
+| equispaced | 5 | 1.000e-03 | 2.208 | 1.753 | 4.2 | 1.907 | 1.012 | 1.032 |
+| equispaced | 5 | 0.01 | 2.208 | 1.765 | 3.912 | 2.004 | 1.016 | 1.032 |
+| equispaced | 10 | 1.000e-04 | 17.85 | 7.309 | 22.96 | 11.79 | 2.542 | 2.56 |
+| equispaced | 10 | 1.000e-03 | 17.85 | 7.609 | 23.14 | 13.57 | 2.664 | 2.56 |
+| equispaced | 10 | 0.01 | 17.85 | 7.262 | 24.87 | 12.71 | 2.519 | 2.56 |
+| equispaced | 20 | 1.000e-04 | 5890 | 1895 | 7928 | 3366 | 425.9 | 426.8 |
+| equispaced | 20 | 1.000e-03 | 5890 | 1865 | 7897 | 2664 | 418.2 | 426.8 |
+| equispaced | 20 | 0.01 | 5890 | 1878 | 7891 | 3224 | 420.7 | 426.8 |
+| equispaced | 40 | 1.000e-04 | 2.422e+09 | 6.356e+08 | 2.292e+09 | 9.884e+08 | 9.630e+07 | 9.760e+07 |
+| equispaced | 40 | 1.000e-03 | 2.422e+09 | 6.218e+08 | 2.435e+09 | 1.052e+09 | 9.537e+07 | 9.760e+07 |
+| equispaced | 40 | 0.01 | 2.422e+09 | 6.290e+08 | 2.626e+09 | 1.036e+09 | 9.604e+07 | 9.760e+07 |
+| chebyshev | 5 | 1.000e-04 | 1.989 | 1.9 | 5.282 | 1.889 | 0.9752 | 0.9546 |
+| chebyshev | 5 | 1.000e-03 | 1.989 | 1.868 | 4.55 | 1.913 | 0.9669 | 0.9546 |
+| chebyshev | 5 | 0.01 | 1.989 | 1.857 | 4.588 | 1.913 | 0.9458 | 0.9546 |
+| chebyshev | 10 | 1.000e-04 | 2.429 | 2.2 | 5.067 | 1.891 | 0.9758 | 0.9762 |
+| chebyshev | 10 | 1.000e-03 | 2.429 | 2.192 | 4.983 | 1.859 | 0.963 | 0.9762 |
+| chebyshev | 10 | 0.01 | 2.429 | 2.176 | 4.973 | 1.897 | 0.9823 | 0.9762 |
+| chebyshev | 20 | 1.000e-04 | 2.87 | 2.462 | 5.461 | 1.805 | 0.9826 | 0.9879 |
+| chebyshev | 20 | 1.000e-03 | 2.87 | 2.445 | 4.47 | 1.81 | 0.9937 | 0.9879 |
+| chebyshev | 20 | 0.01 | 2.87 | 2.465 | 4.921 | 2.032 | 0.9859 | 0.9879 |
+| chebyshev | 40 | 1.000e-04 | 3.311 | 2.706 | 4.729 | 1.799 | 0.9943 | 0.994 |
+| chebyshev | 40 | 1.000e-03 | 3.311 | 2.753 | 5.084 | 1.864 | 0.998 | 0.994 |
+| chebyshev | 40 | 0.01 | 3.311 | 2.722 | 5.813 | 1.841 | 0.9953 | 0.994 |
+
+total run time: 7.7 s
